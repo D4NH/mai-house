@@ -79,7 +79,7 @@ const otaLinks = computed(() => {
 
                 <div class="space-y-2">
                     <h3>Capacity & Bed Arrangement</h3>
-                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
                         <div class="rounded-lg border border-border-subtle bg-white p-4 space-y-1">
                             <p class="text-xs font-semibold uppercase">Guest Capacity</p>
                             <p class="font-bold">4 People</p>
@@ -88,10 +88,17 @@ const otaLinks = computed(() => {
                             </p>
                         </div>
                         <div class="rounded-lg border border-border-subtle bg-white p-4 space-y-1">
+                            <p class="text-xs font-semibold uppercase">Rooms</p>
+                            <p class="font-bold">2 Bedrooms with AC</p>
+                            <p class="text-sm text-ink-muted">
+                                Connected to private bathroom, towels are prepared
+                            </p>
+                        </div>
+                        <div class="rounded-lg border border-border-subtle bg-white p-4 space-y-1">
                             <p class="text-xs font-semibold uppercase">Bed Arrangement</p>
                             <p class="font-bold">180x200cm</p>
                             <p class="text-sm text-ink-muted">
-                                Clean bed sheets & towels are prepared
+                                Clean bed sheets and curtains for privacy
                             </p>
                         </div>
                     </div>
@@ -111,7 +118,7 @@ const otaLinks = computed(() => {
                     <ul class="space-y-3 text-sm grid grid-cols-1 sm:grid-cols-2">
                         <li class="flex items-center gap-x-3">
                             <Check class="icon" />
-                            <span> 2 rooms with 180x200 bed </span>
+                            <span> 2 bedrooms with 180x200 bed</span>
                         </li>
                         <li class="flex items-center gap-x-3">
                             <Check class="icon" />
