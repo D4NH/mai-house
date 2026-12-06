@@ -103,7 +103,7 @@ import { MapPin } from '@lucide/vue';
                 <div class="flex flex-col gap-y-5">
                     <div
                         class="aspect-square w-full overflow-hidden rounded-lg bg-sand-200 isolate">
-                        <RouterLink to="/wonosari">
+                        <RouterLink to="#">
                             <img
                                 src="/images/wonosari.jpg"
                                 class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 rounded-lg" />
