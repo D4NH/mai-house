@@ -152,8 +152,8 @@ const otaLinks = computed(() => {
                     <h3>Check-in Hours & Accommodation Conditions</h3>
                     <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
                         <div class="rounded-lg border border-border-subtle bg-white p-4 space-y-1">
-                            <p class="text-sm">Check-in: from 14.00 WIB</p>
-                            <p class="text-sm">Check-out: maximum 12.00 WIB</p>
+                            <p class="text-sm">Check-in: from 15.00 WIB</p>
+                            <p class="text-sm">Check-out: before 12.00 WIB</p>
                         </div>
                         <div class="rounded-lg border border-border-subtle bg-white p-4 space-y-1">
                             <p class="text-sm">No Smoking</p>
