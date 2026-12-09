@@ -3,6 +3,7 @@ import { computed, ref } from 'vue';
 import { PROPERTIES, isValidPropertySlug } from '@/data/properties';
 import type { Property } from '@/types/property';
 import { Check, Clock } from '@lucide/vue';
+import FsLightbox from 'fslightbox-vue';
 
 interface Props {
     slug: string;
@@ -103,17 +104,20 @@ const openDatePicker = (event: Event) => {
             </p>
         </header>
 
-        <div class="grid grid-cols-3 grid-rows-2 aspect-21/9 w-full overflow-hidden gap-4">
+        <div
+            class="grid grid-cols-3 grid-rows-2 aspect-21/9 w-full overflow-hidden gap-4 cursor-pointer"
+            @click="toggler = !toggler">
             <img
-                :src="property.heroImage"
-                class="col-span-2 row-span-2 h-full w-full object-cover rounded-lg" />
-            <img
-                src="https://a0.muscache.com/im/pictures/hosting/Hosting-1545319904260865242/original/cffdab7e-9623-4254-bda7-e171f3e40f2e.jpeg?im_w=720"
-                class="h-full w-full object-cover rounded-lg" />
-            <img
-                src="https://a0.muscache.com/im/pictures/hosting/Hosting-1545319904260865242/original/9c220261-0019-484c-a282-f15821be4bfe.jpeg?im_w=720"
-                class="h-full w-full object-cover rounded-lg" />
+                class="text-sm h-full w-full object-cover rounded-lg"
+                :class="{ 'col-span-2 row-span-2': index === 0 }"
+                v-for="(image, index) in property.images.slice(0, 3)"
+                :key="image"
+                :src="image" />
         </div>
+
+        <FsLightbox
+            :toggler="toggler"
+            :sources="property.images" />
 
         <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
             <section class="flex flex-col gap-y-6 lg:col-span-2">
