@@ -105,11 +105,11 @@ const openDatePicker = (event: Event) => {
         </header>
 
         <div
-            class="grid grid-cols-3 grid-rows-2 aspect-21/9 w-full overflow-hidden gap-4 cursor-pointer"
+            class="grid grid-cols-1 lg:grid-cols-3 lg:grid-rows-2 aspect-video lg:aspect-21/9 w-full overflow-hidden gap-4 cursor-pointer"
             @click="toggler = !toggler">
             <img
-                class="text-sm h-full w-full object-cover rounded-lg"
-                :class="{ 'col-span-2 row-span-2': index === 0 }"
+                class="text-sm h-full w-full min-h-0 min-w-0 object-cover object-center rounded-lg"
+                :class="index === 0 ? 'lg:col-span-2 lg:row-span-2' : 'hidden lg:block'"
                 v-for="(image, index) in property.images.slice(0, 3)"
                 :key="image"
                 :src="image" />
