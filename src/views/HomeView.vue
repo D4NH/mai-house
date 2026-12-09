@@ -99,7 +99,7 @@ import { MapPin } from '@lucide/vue';
                     </RouterLink>
                 </div>
             </article>
-            <article class="group flex flex-col justify-between">
+            <!-- <article class="group flex flex-col justify-between">
                 <div class="flex flex-col gap-y-5">
                     <div
                         class="aspect-square w-full overflow-hidden rounded-lg bg-sand-200 isolate">
@@ -118,7 +118,7 @@ import { MapPin } from '@lucide/vue';
                         <p class="text-sm leading-relaxed">...</p>
                     </div>
                 </div>
-            </article>
+            </article> -->
         </div>
     </div>
 </template>

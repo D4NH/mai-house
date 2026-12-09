@@ -32,15 +32,15 @@ const otaLinks = computed(() => {
                 <li
                     aria-hidden="true"
                     class="h-1 w-1 rounded-full bg-gray-400"></li>
-                <li>Capacity 4 People</li>
+                <li>Capacity {{ property.specs.maxGuests }}</li>
                 <li
                     aria-hidden="true"
                     class="h-1 w-1 rounded-full bg-gray-400"></li>
-                <li>2 Bedrooms</li>
+                <li>{{ property.specs.bedrooms }} Bedrooms</li>
                 <li
                     aria-hidden="true"
                     class="h-1 w-1 rounded-full bg-gray-400"></li>
-                <li>3 Bathrooms</li>
+                <li>{{ property.specs.bathrooms }} Bathrooms</li>
             </ul>
             <h1 class="font-display text-3xl font-bold tracking-tight sm:text-4xl">
                 {{ property.name }}
@@ -82,21 +82,21 @@ const otaLinks = computed(() => {
                     <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
                         <div class="rounded-lg border border-border-subtle bg-white p-4 space-y-1">
                             <p class="text-xs font-semibold uppercase">Guest Capacity</p>
-                            <p class="font-bold">4 People</p>
+                            <p class="font-bold">{{ property.specs.maxGuests }} People</p>
                             <p class="text-sm text-ink-muted">
                                 Maximum comfort sleeping without crowding
                             </p>
                         </div>
                         <div class="rounded-lg border border-border-subtle bg-white p-4 space-y-1">
                             <p class="text-xs font-semibold uppercase">Rooms</p>
-                            <p class="font-bold">2 Bedrooms with AC</p>
+                            <p class="font-bold">{{ property.specs.bedrooms }} Bedrooms with AC</p>
                             <p class="text-sm text-ink-muted">
                                 Connected to private bathroom, towels are prepared
                             </p>
                         </div>
                         <div class="rounded-lg border border-border-subtle bg-white p-4 space-y-1">
                             <p class="text-xs font-semibold uppercase">Bed Arrangement</p>
-                            <p class="font-bold">180x200cm</p>
+                            <p class="font-bold">{{ property.specs.bedsize.join(' and ') }}</p>
                             <p class="text-sm text-ink-muted">
                                 Clean bed sheets and curtains for privacy
                             </p>
@@ -107,50 +107,19 @@ const otaLinks = computed(() => {
                 <div class="space-y-2">
                     <h3>Notes</h3>
                     <p>
-                        This is a self-service accommodation. Guests are responsible for keeping the
-                        space clean and tidy during their stay. Any additional cleaning service must
-                        be requested in advance and will incur an extra fee.
+                        {{ property.notes }}
                     </p>
                 </div>
 
                 <div class="space-y-2">
                     <h3>Facilities</h3>
-                    <ul class="space-y-3 text-sm grid grid-cols-1 sm:grid-cols-2">
-                        <li class="flex items-center gap-x-3">
-                            <Check class="icon" />
-                            <span> 2 bedrooms with 180x200 bed</span>
-                        </li>
-                        <li class="flex items-center gap-x-3">
-                            <Check class="icon" />
-                            <span> AC </span>
-                        </li>
-                        <li class="flex items-center gap-x-3">
-                            <Check class="icon" />
-                            <span> En suite bathroom with water heater </span>
-                        </li>
-                        <li class="flex items-center gap-x-3">
-                            <Check class="icon" />
-                            <span> Towels, soap </span>
-                        </li>
-                        <li class="flex items-center gap-x-3">
-                            <Check class="icon" />
-                            <span> Kitchen </span>
-                        </li>
-                        <li class="flex items-center gap-x-3">
-                            <Check class="icon" />
-                            <span> Refrigerator </span>
-                        </li>
-                        <li class="flex items-center gap-x-3">
-                            <Check class="icon" />
-                            <span> Water dispenser </span>
-                        </li>
-                        <li class="flex items-center gap-x-3">
-                            <Check class="icon" />
-                            <span> Smart TV </span>
-                        </li>
-                        <li class="flex items-center gap-x-3">
-                            <Check class="icon" />
-                            <span> Wifi </span>
+                    <ul class="gap-3 text-sm grid grid-cols-1 sm:grid-cols-2">
+                        <li
+                            v-for="amenity in property.amenities"
+                            :key="amenity"
+                            class="flex items-center gap-x-2">
+                            <Check class="icon text-action-secondary" />
+                            {{ amenity }}
                         </li>
                     </ul>
                 </div>
@@ -158,14 +127,21 @@ const otaLinks = computed(() => {
                 <div class="space-y-2">
                     <h3>Check-in Hours & Accommodation Conditions</h3>
                     <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                        <div class="rounded-lg border border-border-subtle bg-white p-4 space-y-1">
-                            <p class="text-sm">Check-in: from 15.00 WIB</p>
-                            <p class="text-sm">Check-out: before 12.00 WIB</p>
+                        <div class="rounded-lg border border-border-subtle bg-white p-4 space-y-2">
+                            <p
+                                class="text-sm"
+                                v-for="times in property.checkInOuTtimes"
+                                :key="times">
+                                {{ times }}
+                            </p>
                         </div>
-                        <div class="rounded-lg border border-border-subtle bg-white p-4 space-y-1">
-                            <p class="text-sm">No Smoking</p>
-                            <p class="text-sm">No Pets</p>
-                            <p class="text-sm">No BBQ</p>
+                        <div class="rounded-lg border border-border-subtle bg-white p-4 space-y-2">
+                            <p
+                                class="text-sm"
+                                v-for="rules in property.houseRules"
+                                :key="rules">
+                                {{ rules }}
+                            </p>
                         </div>
                     </div>
                 </div>
@@ -173,7 +149,7 @@ const otaLinks = computed(() => {
                 <div class="space-y-2">
                     <h3>Location</h3>
                     <iframe
-                        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3952.601221641908!2d110.45456277618992!3d-7.831960677804076!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e7a516477dd03cd%3A0x433e0a11cdcef702!2sMai%20House%20Jogja!5e0!3m2!1sen!2sid!4v1794620493667!5m2!1sen!2sid"
+                        :src="property.gmapsIframe"
                         width="100%"
                         height="350px"
                         style="border: 0"
@@ -185,13 +161,38 @@ const otaLinks = computed(() => {
                 <div class="space-y-2">
                     <h3>Neighbourhood highlights</h3>
                     <p>
-                        Experience the Best of Both Worlds Located on the eastern edge of
-                        Yogyakarta, Piyungan offers a refreshing escape from the urban hustle while
-                        remaining conveniently accessible. Known as the gateway to the scenic Gunung
-                        Kidul region, our neighborhood is perfect for those who want to enjoy cooler
-                        breezes and local village charm.
+                        {{ property.neighborhoodHighlights }}
                     </p>
                 </div>
+
+                <!-- <div class="space-y-2">
+                    <h2 class="text-2xl">More Properties from Mai House</h2>
+
+                    <div class="grid grid-cols-1 xl:grid-cols-2 gap-8">
+                        <article class="group flex flex-col justify-between">
+                            <div class="flex flex-col gap-y-5">
+                                <div
+                                    class="aspect-square w-full overflow-hidden rounded-lg bg-sand-200 isolate">
+                                    <RouterLink to="#">
+                                        <img
+                                            src="/images/wonosari.jpg"
+                                            class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 rounded-lg" />
+                                    </RouterLink>
+                                </div>
+
+                                <div class="flex flex-col gap-y-2.5">
+                                    <p class="flex gap-1 items-center text-sm leading-relaxed">
+                                        <MapPin class="icon" /> Wonosari
+                                    </p>
+                                    <h2 class="font-display text-xl font-semibold leading-snug">
+                                        Coming soon
+                                    </h2>
+                                    <p class="text-sm leading-relaxed">...</p>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+                </div> -->
             </section>
 
             <aside

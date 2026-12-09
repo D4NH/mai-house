@@ -16,14 +16,19 @@ export interface Property {
     description: string;
     address: string;
     mapsUrl: string;
+    notes: string;
+    neighborhoodHighlights: string;
+    houseRules: string[];
+    checkInOuTtimes: string[];
+    gmapsIframe: string;
     specs: {
         bedrooms: number;
+        bedsize: string[];
         bathrooms: number;
         hasPool: boolean;
         maxGuests: number;
     };
     amenities: string[];
-    heroImage: string;
-    gallery: string[];
+    images: string[];
     bookingLinks: PropertyBookingLinks;
 }
