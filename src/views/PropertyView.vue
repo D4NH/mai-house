@@ -1,14 +1,32 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { PROPERTIES, isValidPropertySlug } from '@/data/properties';
 import type { Property } from '@/types/property';
-import { Check } from '@lucide/vue';
+import { Check, Clock } from '@lucide/vue';
 
 interface Props {
     slug: string;
 }
 
 const { slug } = defineProps<Props>();
+
+const MAX_GUESTS = 4;
+
+const getLocalToday = (): string => {
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2, '0');
+    const day = String(now.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+};
+
+const today = getLocalToday();
+
+const toggler = ref<boolean>(false);
+const fullName = ref<string>('');
+const totalGuests = ref<number | null>(null);
+const checkInDate = ref<string>(today);
+const checkOutDate = ref<string>('');
 
 const property = computed<Property | null>(() => {
     if (!isValidPropertySlug(slug)) return null;
@@ -20,6 +38,41 @@ const otaLinks = computed(() => {
         Object.entries(property.value.bookingLinks).filter(([key]) => key !== 'whatsapp')
     );
 });
+const isFormValid = computed<boolean>(() => {
+    const guests = Number(totalGuests.value);
+    return (
+        fullName.value.trim().length > 0 &&
+        Number.isInteger(guests) &&
+        guests >= 1 &&
+        guests <= MAX_GUESTS &&
+        checkInDate.value !== '' &&
+        checkOutDate.value !== '' &&
+        checkOutDate.value >= checkInDate.value
+    );
+});
+const whatsappUrl = computed<string | undefined>(() => {
+    if (!isFormValid.value) return undefined;
+    if (!property.value) return undefined;
+
+    const message = [
+        `Hello, I would like to book a stay for ${property.value.slug}.`,
+        '',
+        `Full Name: ${fullName.value.trim()}`,
+        `Total Guests: ${totalGuests.value}`,
+        `Stay Dates: ${checkInDate.value} to ${checkOutDate.value}`,
+    ].join('\n');
+
+    return `${property.value.bookingLinks.whatsapp}?text=${encodeURIComponent(message)}`;
+});
+
+const openDatePicker = (event: Event) => {
+    const input = event.target as HTMLInputElement | null;
+    if (input && typeof input.showPicker === 'function') {
+        try {
+            input.showPicker();
+        } catch {}
+    }
+};
 </script>
 
 <template>
@@ -64,15 +117,6 @@ const otaLinks = computed(() => {
 
         <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
             <section class="flex flex-col gap-y-6 lg:col-span-2">
-                <ul class="flex flex-wrap gap-2">
-                    <li
-                        v-for="amenity in property.amenities"
-                        :key="amenity"
-                        class="rounded-full bg-sage-100 px-3.5 py-1.5 text-xs font-medium">
-                        {{ amenity }}
-                    </li>
-                </ul>
-
                 <p class="leading-relaxed">
                     {{ property.description }}
                 </p>
@@ -197,6 +241,10 @@ const otaLinks = computed(() => {
 
             <aside
                 class="flex flex-col gap-y-3 rounded-lg border border-border-subtle bg-white p-6 self-start">
+                <p class="text-center border-b border-border-subtle pb-4">
+                    from <span class="pl-1 text-3xl font-bold">IDR 849.000</span> / night
+                </p>
+
                 <h2 class="text-base font-bold text-center">Reserve This Property</h2>
 
                 <a
@@ -213,7 +261,102 @@ const otaLinks = computed(() => {
                     class="py-2 flex items-center text-xs text-stone-400 uppercase before:flex-1 before:border-t before:border-border-subtle before:me-6 after:flex-1 after:border-t after:border-border-subtle after:ms-6">
                     Or
                 </div>
-                <a
+
+                <form
+                    @submit.prevent
+                    class="flex flex-col gap-4">
+                    <div class="flex flex-col gap-1.5">
+                        <label
+                            for="fullName"
+                            class="text-sm font-medium text-ink-secondary">
+                            Full Name
+                        </label>
+                        <input
+                            id="fullName"
+                            v-model="fullName"
+                            type="text"
+                            placeholder="e.g. Your Name"
+                            required
+                            class="w-full rounded-xl border border-border-subtle bg-sand-100/70 px-3.5 py-2.5 text-sm text-ink-primary placeholder:text-ink-subtle transition-colors hover:border-border-hover focus:border-focus-ring focus:bg-sand-50 focus:ring-2 focus:ring-focus-ring/25 focus:outline-none" />
+                    </div>
+
+                    <div class="flex flex-col gap-1.5">
+                        <label
+                            for="totalGuests"
+                            class="text-sm font-medium text-ink-secondary">
+                            Total Guests
+                            <span class="font-normal text-ink-muted">(Max {{ MAX_GUESTS }})</span>
+                        </label>
+                        <input
+                            id="totalGuests"
+                            v-model.number="totalGuests"
+                            type="number"
+                            min="1"
+                            :max="MAX_GUESTS"
+                            placeholder="1 - 4"
+                            required
+                            class="w-full rounded-xl border border-border-subtle bg-sand-100/70 px-3.5 py-2.5 text-sm text-ink-primary placeholder:text-ink-subtle transition-colors hover:border-border-hover focus:border-focus-ring focus:bg-sand-50 focus:ring-2 focus:ring-focus-ring/25 focus:outline-none" />
+                        <p
+                            v-if="
+                                totalGuests !== null &&
+                                (totalGuests < 1 || totalGuests > MAX_GUESTS)
+                            "
+                            class="text-xs font-medium text-terracotta-600">
+                            Please enter between 1 and {{ MAX_GUESTS }} guests.
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <div class="flex flex-col gap-1.5">
+                            <label
+                                for="checkIn"
+                                class="text-sm font-medium text-ink-secondary">
+                                Check-in Date
+                            </label>
+                            <input
+                                id="checkIn"
+                                v-model="checkInDate"
+                                type="date"
+                                :min="today"
+                                required
+                                @click="openDatePicker"
+                                class="w-full cursor-pointer rounded-xl border border-border-subtle bg-sand-100/70 px-3.5 py-2.5 text-sm text-ink-primary transition-colors hover:border-border-hover focus:border-focus-ring focus:bg-sand-50 focus:ring-2 focus:ring-focus-ring/25 focus:outline-none" />
+                        </div>
+
+                        <div class="flex flex-col gap-1.5">
+                            <label
+                                for="checkOut"
+                                class="text-sm font-medium text-ink-secondary">
+                                Check-out Date
+                            </label>
+                            <input
+                                id="checkOut"
+                                v-model="checkOutDate"
+                                type="date"
+                                :min="checkInDate || today"
+                                required
+                                @click="openDatePicker"
+                                class="w-full cursor-pointer rounded-xl border border-border-subtle bg-sand-100/70 px-3.5 py-2.5 text-sm text-ink-primary transition-colors hover:border-border-hover focus:border-focus-ring focus:bg-sand-50 focus:ring-2 focus:ring-focus-ring/25 focus:outline-none" />
+                        </div>
+                    </div>
+
+                    <a
+                        :href="whatsappUrl"
+                        :aria-disabled="!isFormValid"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        :class="[
+                            'mt-1 inline-flex w-full items-center justify-center rounded-xl px-4 py-3 text-sm font-semibold transition-all',
+                            isFormValid
+                                ? 'cursor-pointer bg-action-secondary text-ink-inverse shadow-xs hover:bg-action-secondary-hover active:bg-action-secondary-active'
+                                : 'cursor-not-allowed bg-sand-200 text-ink-subtle',
+                        ]"
+                        @click="!isFormValid && $event.preventDefault()">
+                        Book via WhatsApp
+                    </a>
+                </form>
+
+                <!-- <a
                     :href="property.bookingLinks.whatsapp"
                     target="_blank"
                     rel="noopener"
@@ -226,7 +369,10 @@ const otaLinks = computed(() => {
                         <path
                             d="M12.03 2C6.5 2 2.02 6.48 2.02 12c0 1.76.46 3.48 1.34 5L2 22l5.15-1.35c1.47.8 3.13 1.22 4.88 1.22 5.52 0 10-4.48 10-10S17.55 2 12.03 2zm5.82 14.13c-.24.68-1.41 1.3-1.95 1.38-.51.08-1.15.11-1.86-.11-.43-.14-.99-.32-1.7-.63-2.99-1.29-4.94-4.3-5.09-4.5-.15-.2-1.22-1.62-1.22-3.09 0-1.47.77-2.19 1.04-2.49.27-.3.59-.37.79-.37.2 0 .4 0 .57.01.18.01.43-.07.67.51.24.59.84 2.05.91 2.2.07.15.12.32.02.52-.1.2-.15.32-.3.5-.15.17-.31.39-.45.52-.15.15-.3.31-.13.61.17.3.77 1.27 1.65 2.05 1.13 1.01 2.09 1.32 2.39 1.47.3.15.47.12.64-.07.18-.2.74-.87.94-1.16.2-.3.4-.25.67-.15.27.1 1.73.82 2.03.97.3.15.5.22.57.35.08.12.08.72-.16 1.4z" />
                     </svg>
-                </a>
+                </a> -->
+                <p class="text-xs text-center">
+                    <Clock class="icon inline-block mr-1 -mt-0.5" />Available between 08:00 - 20:00
+                </p>
             </aside>
         </div>
     </div>
