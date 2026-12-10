@@ -5,14 +5,30 @@ import type { Property } from '@/types/property';
 import { Check, Clock } from '@lucide/vue';
 import FsLightbox from 'fslightbox-vue';
 
+interface OtaMeta {
+    label: string;
+    icon: string;
+}
+
 interface Props {
     slug: string;
 }
-
 const { slug } = defineProps<Props>();
 
 const MAX_GUESTS = 4;
-
+const otaMeta: Record<string, OtaMeta> = {
+    agoda: { label: 'Agoda', icon: 'https://www.agoda.com/favicon.ico' },
+    airbnb: {
+        label: 'Airbnb',
+        icon: 'https://a0.muscache.com/airbnb/static/icons/android-icon-192x192-c0465f9f0380893768972a31a614b670.png',
+    },
+    booking: {
+        label: 'Booking.com',
+        icon: 'https://cf.bstatic.com/static/img/favicon/9ca83ba2a5a3293ff07452cb24949a5843af4592.svg',
+    },
+    tiket: { label: 'tiket.com', icon: 'https://www.tiket.com/favicon.ico' },
+    trip: { label: 'Trip.com', icon: 'https://www.trip.com/favicon.ico' },
+};
 const getLocalToday = (): string => {
     const now = new Date();
     const year = now.getFullYear();
@@ -20,7 +36,6 @@ const getLocalToday = (): string => {
     const day = String(now.getDate()).padStart(2, '0');
     return `${year}-${month}-${day}`;
 };
-
 const today = getLocalToday();
 
 const toggler = ref<boolean>(false);
@@ -33,11 +48,18 @@ const property = computed<Property | null>(() => {
     if (!isValidPropertySlug(slug)) return null;
     return PROPERTIES[slug];
 });
+
 const otaLinks = computed(() => {
-    if (!property.value) return {};
-    return Object.fromEntries(
-        Object.entries(property.value.bookingLinks).filter(([key]) => key !== 'whatsapp')
-    );
+    if (!property.value) return [];
+
+    return Object.entries(property.value.bookingLinks)
+        .filter(([key]) => key !== 'whatsapp')
+        .map(([key, url]) => ({
+            key,
+            url,
+            label: otaMeta[key]?.label || key,
+            icon: otaMeta[key]?.icon || '',
+        }));
 });
 const isFormValid = computed<boolean>(() => {
     const guests = Number(totalGuests.value);
@@ -252,13 +274,18 @@ const openDatePicker = (event: Event) => {
                 <h2 class="text-base font-bold text-center">Reserve This Property</h2>
 
                 <a
-                    v-for="(url, platform) in otaLinks"
-                    :key="platform"
-                    :href="url"
+                    v-for="ota in otaLinks"
+                    :key="ota.key"
+                    :href="ota.url"
                     target="_blank"
-                    rel="noopener"
-                    class="capitalize rounded-lg bg-surface-hover px-4 py-3 text-center text-sm font-semibold hover:bg-surface-active transition-colors flex items-center justify-center">
-                    {{ platform }}
+                    rel="noopener noreferrer"
+                    class="rounded-lg bg-surface-hover px-4 py-3 text-center text-sm font-semibold hover:bg-surface-active transition-colors flex items-center justify-center">
+                    <img
+                        v-if="ota.icon"
+                        :src="ota.icon"
+                        :alt="ota.label"
+                        class="w-5 h-5 mr-2" />
+                    {{ ota.label }}
                 </a>
 
                 <div

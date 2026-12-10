@@ -1,5 +1,52 @@
 <script setup lang="ts">
 import { MapPin } from '@lucide/vue';
+import { computed } from 'vue';
+import { PROPERTIES } from '@/data/properties';
+
+interface OtaMeta {
+    label: string;
+    icon: string;
+    image: string;
+}
+const otaMeta: Record<string, OtaMeta> = {
+    agoda: {
+        label: 'Agoda',
+        icon: 'https://www.agoda.com/favicon.ico',
+        image: '/images/agoda.jpg',
+    },
+    airbnb: {
+        label: 'Airbnb',
+        icon: 'https://a0.muscache.com/airbnb/static/icons/android-icon-192x192-c0465f9f0380893768972a31a614b670.png',
+        image: '/images/airbnb.jpg',
+    },
+    booking: {
+        label: 'Booking.com',
+        icon: 'https://cf.bstatic.com/static/img/favicon/9ca83ba2a5a3293ff07452cb24949a5843af4592.svg',
+        image: '/images/booking.jpg',
+    },
+    tiket: {
+        label: 'tiket.com',
+        icon: 'https://www.tiket.com/favicon.ico',
+        image: '/images/tiket.jpg',
+    },
+    trip: {
+        label: 'Trip.com',
+        icon: 'https://www.trip.com/favicon.ico',
+        image: '/images/trip.jpg',
+    },
+};
+
+const otaLinks = computed(() => {
+    return Object.entries(PROPERTIES['piyungan'].bookingLinks)
+        .filter(([key]) => key !== 'whatsapp')
+        .map(([key, url]) => ({
+            key,
+            url,
+            label: otaMeta[key]?.label || key,
+            icon: otaMeta[key]?.icon || '',
+            image: otaMeta[key]?.image || '',
+        }));
+});
 </script>
 
 <template>
@@ -13,96 +60,26 @@ import { MapPin } from '@lucide/vue';
                 Bookings & Reservations
             </h2>
 
-            <div class="flex flex-col gap-y-3.5">
-                <div
-                    class="group relative flex items-center justify-between rounded-lg bg-white p-2.5 shadow-xs transition-all hover:bg-sand-200">
-                    <a
-                        href="https://www.agoda.com/mai-house-jogja-h81075430/hotel/yogyakarta-id.html"
-                        class="flex flex-1 items-center gap-4 focus:outline-none"
-                        target="_blank"
-                        rel="noopener noreferrer">
-                        <img
-                            src="/images/agoda.jpg"
-                            class="h-14 w-14 shrink-0 rounded-lg object-cover" />
-                        <span
-                            class="flex-1 pr-18 text-center text-base font-semibold group-hover:text-link transition-colors">
-                            Agoda
-                        </span>
-                    </a>
-                </div>
-            </div>
-            <div class="flex flex-col gap-y-3.5">
-                <div
-                    class="group relative flex items-center justify-between rounded-lg bg-white p-2.5 shadow-xs transition-all hover:bg-sand-200">
-                    <a
-                        href="https://www.airbnb.co.id/rooms/1545319904260865242"
-                        class="flex flex-1 items-center gap-4 focus:outline-none"
-                        target="_blank"
-                        rel="noopener noreferrer">
-                        <img
-                            src="/images/airbnb.jpg"
-                            class="h-14 w-14 shrink-0 rounded-lg object-cover" />
-                        <span
-                            class="flex-1 pr-18 text-center text-base font-semibold group-hover:text-link transition-colors">
-                            Airbnb
-                        </span>
-                    </a>
-                </div>
-            </div>
-            <div class="flex flex-col gap-y-3.5">
-                <div
-                    class="group relative flex items-center justify-between rounded-lg bg-white p-2.5 shadow-xs transition-all hover:bg-sand-200">
-                    <a
-                        href="https://www.booking.com/hotel/id/mai-house-jogja.html"
-                        class="flex flex-1 items-center gap-4 focus:outline-none"
-                        target="_blank"
-                        rel="noopener noreferrer">
-                        <img
-                            src="/images/booking.jpg"
-                            class="h-14 w-14 shrink-0 rounded-lg object-cover" />
-                        <span
-                            class="flex-1 pr-18 text-center text-base font-semibold group-hover:text-link transition-colors">
-                            Booking.com
-                        </span>
-                    </a>
-                </div>
-            </div>
-            <div class="flex flex-col gap-y-3.5">
-                <div
-                    class="group relative flex items-center justify-between rounded-lg bg-white p-2.5 shadow-xs transition-all hover:bg-sand-200">
-                    <a
-                        href="https://www.tiket.com/homes/indonesia/mai-house-jogja-811001764047164369"
-                        class="flex flex-1 items-center gap-4 focus:outline-none"
-                        target="_blank"
-                        rel="noopener noreferrer">
-                        <img
-                            src="/images/tiket.jpg"
-                            class="h-14 w-14 shrink-0 rounded-lg object-cover" />
-                        <span
-                            class="flex-1 pr-18 text-center text-base font-semibold group-hover:text-link transition-colors">
-                            Tiket.com
-                        </span>
-                    </a>
-                </div>
-            </div>
-            <div class="flex flex-col gap-y-3.5">
-                <div
-                    class="group relative flex items-center justify-between rounded-lg bg-white p-2.5 shadow-xs transition-all hover:bg-sand-200">
-                    <a
-                        href="https://www.trip.com/hotels/cityname-hotel-detail-132607165"
-                        class="flex flex-1 items-center gap-4 focus:outline-none"
-                        target="_blank"
-                        rel="noopener noreferrer">
-                        <img
-                            src="/images/trip.jpg"
-                            class="h-14 w-14 shrink-0 rounded-lg object-cover" />
-                        <span
-                            class="flex-1 pr-18 text-center text-base font-semibold group-hover:text-link transition-colors">
-                            Trip.com
-                        </span>
-                    </a>
-                </div>
-            </div>
+            <a
+                v-for="ota in otaLinks"
+                :key="ota.key"
+                :href="ota.url"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="flex items-center rounded-lg bg-white p-2.5 shadow-xs transition-all hover:bg-sand-200 text-center text-base font-semibold">
+                <img
+                    v-if="ota.image"
+                    :src="ota.image"
+                    class="h-14 w-14 shrink-0 rounded-lg object-cover" />
+                <span class="flex flex-1 items-center justify-center gap-2 -ml-14 hover:text-link">
+                    <img
+                        v-if="ota.icon"
+                        :src="ota.icon"
+                        :alt="ota.label"
+                        class="w-5 h-5" />
+                    {{ ota.label }}
+                </span>
+            </a>
         </section>
 
         <section class="flex flex-col gap-y-4">
