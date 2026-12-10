@@ -120,7 +120,7 @@ const openDatePicker = (event: Event) => {
             :sources="property.images" />
 
         <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
-            <section class="flex flex-col gap-y-6 lg:col-span-2">
+            <section class="order-2 lg:order-1 flex flex-col gap-y-6 lg:col-span-2">
                 <p class="leading-relaxed">
                     {{ property.description }}
                 </p>
@@ -244,7 +244,7 @@ const openDatePicker = (event: Event) => {
             </section>
 
             <aside
-                class="flex flex-col gap-y-3 rounded-lg border border-border-subtle bg-white p-6 self-start">
+                class="order-1 lg:order-2 flex flex-col gap-y-3 rounded-lg border border-border-subtle bg-white p-6 self-start">
                 <p class="text-center border-b border-border-subtle pb-4">
                     from <span class="pl-1 text-3xl font-bold">IDR 849.000</span> / night
                 </p>
