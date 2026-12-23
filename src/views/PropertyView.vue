@@ -48,7 +48,6 @@ const property = computed<Property | null>(() => {
     if (!isValidPropertySlug(slug)) return null;
     return PROPERTIES[slug];
 });
-
 const otaLinks = computed(() => {
     if (!property.value) return [];
 
@@ -95,6 +94,17 @@ const openDatePicker = (event: Event) => {
             input.showPicker();
         } catch {}
     }
+};
+
+const formatIDR = (value: number): string => {
+    const num = Number(value) || 0;
+    const prefix = num < 0 ? '-Rp ' : 'Rp ';
+    const rupiahFormatter = new Intl.NumberFormat('id-ID', {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 0,
+    });
+
+    return `${prefix}${rupiahFormatter.format(Math.abs(num))}`;
 };
 </script>
 
@@ -266,9 +276,13 @@ const openDatePicker = (event: Event) => {
             </section>
 
             <aside
-                class="order-1 lg:order-2 flex flex-col gap-y-3 rounded-lg border border-border-subtle bg-white p-6 self-start">
+                class="lg:sticky top-4 order-1 lg:order-2 flex flex-col gap-y-3 rounded-lg border border-border-subtle bg-white p-6 self-start">
                 <p class="text-center border-b border-border-subtle pb-4">
-                    from <span class="pl-1 text-3xl font-bold">IDR 849.000</span> / night
+                    from
+                    <span class="pl-1 text-3xl font-bold">{{
+                        formatIDR(property.specs.price)
+                    }}</span>
+                    / night
                 </p>
 
                 <h2 class="text-base font-bold text-center">Reserve This Property</h2>

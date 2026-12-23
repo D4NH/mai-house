@@ -27,6 +27,7 @@ export interface Property {
         bathrooms: number;
         hasPool: boolean;
         maxGuests: number;
+        price: number;
     };
     amenities: string[];
     images: string[];
